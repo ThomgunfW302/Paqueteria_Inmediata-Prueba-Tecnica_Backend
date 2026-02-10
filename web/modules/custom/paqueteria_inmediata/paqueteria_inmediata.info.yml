@@ -1,0 +1,5 @@
+name: Paquetería Inmediata
+type: module
+description: Módulo para la prueba técnica backend.
+core_version_requirement: ^9 || ^10
+package: Custom

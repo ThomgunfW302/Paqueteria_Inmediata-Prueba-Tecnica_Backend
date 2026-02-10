@@ -1,0 +1,273 @@
+<?php
+
+function paqueteria_inmediata_schema() {
+  $schema['paqueteria_pickups'] = [
+    'description' => 'Solicitudes de recogida de paquetería',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'tracking_code' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+      ],
+      'address' => [
+        'type' => 'text',
+        'not null' => TRUE,
+      ],
+      'lat' => [
+        'type' => 'float',
+        'not null' => TRUE,
+      ],
+      'lng' => [
+        'type' => 'float',
+        'not null' => TRUE,
+      ],
+      'sender_name' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+      ],
+      'office' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+      ],
+      'callback_url' => [
+        'type' => 'varchar',
+        'length' => 512,
+        'not null' => TRUE,
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'tracking_code' => ['tracking_code'],
+    ],
+  ];
+  $schema['paqueteria_vehicles'] = [
+    'description' => 'Vehículos de la flota de Paquetería Inmediata',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+      ],
+      'brand' => [
+        'type' => 'varchar',
+        'length' => 100,
+        'not null' => TRUE,
+      ],
+      'color' => [
+        'type' => 'varchar',
+        'length' => 50,
+        'not null' => TRUE,
+      ],
+      'type' => [
+        'type' => 'varchar',
+        'length' => 50,
+        'not null' => TRUE,
+      ],
+      'plate' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+      ],
+      'lat' => [
+        'type' => 'float',
+        'not null' => FALSE,
+      ],
+      'lng' => [
+        'type' => 'float',
+        'not null' => FALSE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'plate' => ['plate'],
+    ],
+  ];
+  $schema['paqueteria_drivers'] = [
+    'description' => 'Conductores de la flota',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+      ],
+      'user_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'ID del usuario Drupal asociado al conductor',
+      ],
+      'full_name' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+      ],
+      'document' => [
+        'type' => 'varchar',
+        'length' => 50,
+        'not null' => TRUE,
+      ],
+      'employee_number' => [
+        'type' => 'varchar',
+        'length' => 50,
+        'not null' => TRUE,
+      ],
+      'vehicle_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'vehicle_id' => ['vehicle_id'],
+    ],
+  ];
+  $schema['paqueteria_pickups_check'] = [
+    'description' => 'Auditoría de solicitudes y respuestas',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+      ],
+      'tracking_code' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+      ],
+      'request_ip' => [
+        'type' => 'varchar',
+        'length' => 45,
+        'not null' => TRUE,
+      ],
+      'request_payload' => [
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => TRUE,
+      ],
+      'request_created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+      'response_payload' => [
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => FALSE,
+      ],
+      'response_created' => [
+        'type' => 'int',
+        'not null' => FALSE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'tracking_code' => ['tracking_code'],
+    ],
+  ];
+  return $schema;
+}
+function paqueteria_inmediata_install() {
+  $connection = \Drupal::database();
+  $vehicle_1 = $connection->insert('paqueteria_vehicles')
+    ->fields([
+      'brand' => 'Chevrolet',
+      'color' => 'Blanco',
+      'type' => 'Camioneta',
+      'plate' => 'ABC123',
+      'lat' => 4.60971,
+      'lng' => -74.08175,
+    ])
+    ->execute();
+  $vehicle_2 = $connection->insert('paqueteria_vehicles')
+    ->fields([
+      'brand' => 'Renault',
+      'color' => 'Gris',
+      'type' => 'Furgón',
+      'plate' => 'DEF456',
+      'lat' => 4.64828,
+      'lng' => -74.24789,
+    ])
+    ->execute();
+  $vehicle_3 = $connection->insert('paqueteria_vehicles')
+    ->fields([
+      'brand' => 'Hyundai',
+      'color' => 'Negro',
+      'type' => 'Camioneta',
+      'plate' => 'CYN654',
+      'lat' => 4.67321,
+      'lng' => -74.29681,
+    ])
+    ->execute();
+  $vehicle_4 = $connection->insert('paqueteria_vehicles')
+    ->fields([
+      'brand' => 'Chevrolet',
+      'color' => 'Gris',
+      'type' => 'Furgón',
+      'plate' => 'KBJ980',
+      'lat' => 4.61084,
+      'lng' => -74.21654,
+    ])
+    ->execute();
+    $vehicle_5 = $connection->insert('paqueteria_vehicles')
+    ->fields([
+      'brand' => 'Renault',
+      'color' => 'Blanco',
+      'type' => 'Camioneta',
+      'plate' => 'LNO536',
+      'lat' => 4.65210,
+      'lng' => -74.27303,
+    ])
+    ->execute();
+  $connection->insert('paqueteria_drivers')
+    ->fields([
+      'user_id' => 2,
+      'full_name' => 'Juan Pérez',
+      'document' => '123456789',
+      'employee_number' => 'EMP001',
+      'vehicle_id' => $vehicle_1,
+    ])
+    ->execute();
+  $connection->insert('paqueteria_drivers')
+    ->fields([
+      'user_id' => 3,
+      'full_name' => 'Carlos Gómez',
+      'document' => '987654321',
+      'employee_number' => 'EMP002',
+      'vehicle_id' => $vehicle_2,
+    ])
+    ->execute();
+  $connection->insert('paqueteria_drivers')
+    ->fields([
+      'user_id' => 4,
+      'full_name' => 'Loren Quintero',
+      'document' => '1030185070',
+      'employee_number' => 'EMP003',
+      'vehicle_id' => $vehicle_3,
+    ])
+    ->execute();
+  $connection->insert('paqueteria_drivers')
+    ->fields([
+      'user_id' => 5,
+      'full_name' => 'Thomas Sanchez',
+      'document' => '1145925769',
+      'employee_number' => 'EMP004',
+      'vehicle_id' => $vehicle_4,
+    ])
+    ->execute();
+  $connection->insert('paqueteria_drivers')
+    ->fields([
+      'user_id' => 6,
+      'full_name' => 'Elizabeth Padierna',
+      'document' => '1029384756',
+      'employee_number' => 'EMP005',
+      'vehicle_id' => $vehicle_5,
+    ])
+    ->execute();
+}

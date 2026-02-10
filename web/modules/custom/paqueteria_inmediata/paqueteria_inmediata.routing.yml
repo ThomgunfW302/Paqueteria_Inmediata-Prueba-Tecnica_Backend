@@ -1,0 +1,47 @@
+paqueteria_inmediata.pickup_request:
+  path: '/api/pickup-request'
+  defaults:
+    _controller: '\Drupal\paqueteria_inmediata\Controller\PickupRequestController::create'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+paqueteria_inmediata.report:
+  path: '/admin/paqueteria/reportes'
+  defaults:
+    _controller: '\Drupal\paqueteria_inmediata\Controller\ReportController::index'
+    _title: 'Reportes de Paquetería Inmediata'
+  requirements:
+    _role: 'administrator'
+paqueteria_inmediata.report_csv:
+  path: '/admin/paqueteria/reportes/csv'
+  defaults:
+    _controller: '\Drupal\paqueteria_inmediata\Controller\ReportController::csv'
+  requirements:
+    _role: 'administrator'
+paqueteria_inmediata.driver_dashboard:
+  path: '/conductor/dashboard'
+  defaults:
+    _controller: '\Drupal\paqueteria_inmediata\Controller\DriverController::dashboard'
+    _title: 'Panel del conductor'
+  requirements:
+    _role: 'authenticated'
+paqueteria_inmediata.driver_update_location:
+  path: '/conductor/update-location'
+  defaults:
+    _controller: '\Drupal\paqueteria_inmediata\Controller\DriverController::updateLocation'
+  requirements:
+    _role: 'authenticated'
+paqueteria_inmediata.client_form:
+  path: '/solicitar-recogida'
+  defaults:
+    _form: '\Drupal\paqueteria_inmediata\Form\ClientPickupForm'
+    _title: 'Solicitar recogida de paquete'
+  requirements:
+    _access: 'TRUE'
+paqueteria_inmediata.client_status:
+  path: '/seguimiento/{tracking_code}'
+  defaults:
+    _controller: '\Drupal\paqueteria_inmediata\Controller\ClientStatusController::view'
+    _title: 'Seguimiento del paquete'
+  requirements:
+    _access: 'TRUE'
